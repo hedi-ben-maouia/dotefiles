@@ -11,19 +11,22 @@ vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
 function BuildAndRun()
-	local filename = vim.fn.expand("%")
-	local basename = vim.fn.expand("%:r")
-	local extension = vim.fn.expand("%:e")
-	local cmd = ({
-		["cs"] = "dotnet run",
-		["c"] = "gcc -Wall -o " .. basename .. " " .. filename .. " && ./" .. basename,
-		["cpp"] = "g++ -std=c++17 -o " .. basename .. " " .. filename .. " && ./" .. basename,
-		["js"] = "node " .. filename,
-	})[extension] or "Unkown extension"
+    local filename = vim.fn.expand("%")
+    local basename = vim.fn.expand("%:r")
+    local extension = vim.fn.expand("%:e")
+    local cmd = ({
+        ["cs"] = "dotnet run",
+        ["c"] = "gcc -Wall -o " .. basename .. " " .. filename .. " && ./" .. basename,
+        ["cpp"] = "g++ -std=c++17 -o " .. basename .. " " .. filename .. " && ./" .. basename,
+        ["js"] = "node " .. filename,
+        ["java"] = "javac " .. filename .. " && java " .. basename,
+        ["py"] = "python3 " .. filename,
+        ["php"] = "php " .. filename,
+    })[extension] or "Unknown extension"
 
-	vim.cmd("vnew")
-	vim.fn.termopen(cmd)
-	vim.cmd("startinsert") -- To automatically switch to terminal mode after running
+    vim.cmd("vnew")
+    vim.fn.termopen(cmd)
+    vim.cmd("startinsert") -- To automatically switch to terminal mode after running
 end
 
 -- Modes
@@ -80,15 +83,14 @@ keymap("v", "p", '"_dP', opts)
 
 -- Visual Block --
 -- Move text up and down
-keymap("x", "J", ":move '>+1<CR>gv-gv", opts)
 keymap("x", "K", ":move '<-2<CR>gv-gv", opts)
+keymap("x", "J", ":move '>+1<CR>gv-gv", opts)
 keymap("x", "<A-j>", ":move '>+1<CR>gv-gv", opts)
 keymap("x", "<A-k>", ":move '<-2<CR>gv-gv", opts)
 
--- Hex-Editor
-keymap("n", "<leader>h", ":%!xxd<CR>", opts)
+-- Hex-Editor (avoid <leader>h, which is the gitsigns prefix)
+keymap("n", "<leader>hx", ":%!xxd<CR>", opts)
 
 keymap("n", "<C-a>", "gg<S-v>G", opts)
 --nnoremap <esc><esc> :silent! nohls<cr>
 keymap("n", "<CR>", ":nohlsearch<CR>", { silent = true })
-keymap("n", "<F8>", ":TagbarToggle<CR>", { noremap = true, silent = true })

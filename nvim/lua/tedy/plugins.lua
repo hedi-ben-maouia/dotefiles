@@ -6,52 +6,51 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 		"clone",
 		"--filter=blob:none",
 		"https://github.com/folke/lazy.nvim.git",
-		"--branch=stable", -- latest stable release
+		"--branch=stable",
 		lazypath,
 	})
 end
 vim.opt.rtp:prepend(lazypath)
 
--- Install your plugins here
 require("lazy").setup({
-
 	---------------------------------------------------------------------------
 	-- Core
 	---------------------------------------------------------------------------
 	{
-		"nvim-treesitter/nvim-treesitter", -- syntax highlighting / indentation
+		"nvim-treesitter/nvim-treesitter",
 		lazy = false, -- the `main` branch does not support lazy-loading
 		build = ":TSUpdate",
 		config = function()
 			require("tedy.configs.treesitter")
 		end,
 	},
-	"nvim-lua/plenary.nvim",
 	{
-		"nvim-tree/nvim-web-devicons", -- File icons
+		"nvim-tree/nvim-web-devicons",
+		lazy = true,
 		config = function()
 			require("tedy.configs.devicons")
 		end,
 	},
+	{ "nvim-lua/plenary.nvim", lazy = true },
 
 	---------------------------------------------------------------------------
 	-- Completion & snippets
 	---------------------------------------------------------------------------
 	{
-		"hrsh7th/nvim-cmp", -- The completion plugin
+		"hrsh7th/nvim-cmp",
 		event = "InsertEnter",
 		dependencies = {
-			"hrsh7th/cmp-nvim-lsp", -- LSP completions
-			"hrsh7th/cmp-buffer", -- buffer completions
-			"hrsh7th/cmp-path", -- path completions
-			"hrsh7th/cmp-cmdline", -- cmdline completions
+			"hrsh7th/cmp-nvim-lsp",
+			"hrsh7th/cmp-buffer",
+			"hrsh7th/cmp-path",
+			"hrsh7th/cmp-cmdline",
 			"hrsh7th/cmp-nvim-lua",
-			"L3MON4D3/LuaSnip", -- snippet engine
-			"saadparwaiz1/cmp_luasnip", -- snippet completions
-			"rafamadriz/friendly-snippets", -- a bunch of snippets to use
-			"onsails/lspkind.nvim", -- pictograms in completion menu
+			"L3MON4D3/LuaSnip",
+			"saadparwaiz1/cmp_luasnip",
+			"rafamadriz/friendly-snippets",
+			"onsails/lspkind.nvim",
 			{
-				"windwp/nvim-autopairs", -- auto close brackets
+				"windwp/nvim-autopairs",
 				config = function()
 					require("tedy.configs.autopairs")
 				end,
@@ -67,33 +66,23 @@ require("lazy").setup({
 	---------------------------------------------------------------------------
 	{
 		"neovim/nvim-lspconfig",
+		event = { "BufReadPre", "BufNewFile" },
+		cmd = "LspInfo",
 		dependencies = {
 			{
-				"mason-org/mason.nvim", -- must set up before lspconfig configs run
-				cmd = { "Mason", "MasonInstall", "MasonUpdate" },
+				"mason-org/mason.nvim",
+				cmd = { "Mason", "MasonInstall", "MasonUninstall", "MasonUpdate" },
 				config = function()
-					require("mason").setup({ ui = { border = "rounded" } })
+					require("mason").setup({
+						ui = { border = "rounded" },
+						PATH = "prepend",
+					})
 				end,
 			},
 			"mason-org/mason-lspconfig.nvim",
-			{
-				"glepnir/lspsaga.nvim", -- LSP UIs (hover, rename, actions...)
-				config = function()
-					require("tedy.configs.lsp")
-				end,
-			},
 		},
-	},
-
-	---------------------------------------------------------------------------
-	-- Formatting
-	---------------------------------------------------------------------------
-	{
-		"stevearc/conform.nvim", -- formatters with format-on-save
-		event = { "BufWritePre" },
-		cmd = { "ConformInfo" },
 		config = function()
-			require("tedy.configs.conform")
+			require("tedy.configs.lsp")
 		end,
 	},
 
@@ -101,93 +90,86 @@ require("lazy").setup({
 	-- Fuzzy finding
 	---------------------------------------------------------------------------
 	{
-		"nvim-telescope/telescope.nvim", -- fzf file viewer
+		"nvim-telescope/telescope.nvim",
+		cmd = "Telescope",
 		dependencies = {
-			"nvim-telescope/telescope-file-browser.nvim", -- file browser
+			"nvim-lua/plenary.nvim",
+			"nvim-telescope/telescope-file-browser.nvim",
+		},
+		keys = {
+			{ "<leader>ff", "<cmd>Telescope find_files<CR>", desc = "Telescope: find files" },
+			{ "<leader>fg", "<cmd>Telescope live_grep<CR>", desc = "Telescope: live grep" },
+			{ "<leader>fb", "<cmd>Telescope buffers<CR>", desc = "Telescope: buffers" },
+			{ "<leader>fh", "<cmd>Telescope help_tags<CR>", desc = "Telescope: help tags" },
+			{ "<leader>fr", "<cmd>Telescope oldfiles<CR>", desc = "Telescope: recent files" },
+			{ "<leader>e", "<cmd>Telescope file_browser<CR>", desc = "Telescope: file browser" },
 		},
 		config = function()
 			require("tedy.configs.telescope")
 		end,
 	},
+
 	{
-		"goolord/alpha-nvim", -- startup dashboard
+		"goolord/alpha-nvim",
+		lazy = false,
 		config = function()
 			require("tedy.configs.alpha")
 		end,
 	},
 
 	---------------------------------------------------------------------------
-	-- UI / looks
+	-- UI
 	---------------------------------------------------------------------------
 	{
-		"nvim-lualine/lualine.nvim", -- status line/bar
+		"Mofiqul/vscode.nvim",
+		lazy = false,
+		priority = 1000,
+	},
+	{
+		"nvim-lualine/lualine.nvim",
+		event = "VeryLazy",
 		dependencies = "nvim-tree/nvim-web-devicons",
 		config = function()
 			require("tedy.configs.lualine")
 		end,
 	},
 	{
-		"akinsho/bufferline.nvim", -- tab-like buffer bar
+		"akinsho/bufferline.nvim",
 		version = "*",
+		event = "VeryLazy",
 		dependencies = "nvim-tree/nvim-web-devicons",
 		config = function()
 			require("tedy.configs.bufferline")
 		end,
 	},
 	{
-		"norcalli/nvim-colorizer.lua", -- highlights hex values with their color
-		config = function()
-			require("tedy.configs.colorizer")
-		end,
-	},
-	{
-		"lukas-reineke/indent-blankline.nvim", -- indentation guides
+		"lukas-reineke/indent-blankline.nvim",
 		main = "ibl",
+		event = "VeryLazy",
 		config = function()
 			require("tedy.configs.blankline")
 		end,
 	},
-	{
-		"yamatsum/nvim-cursorline", -- highlight line/word under cursor
-		config = function()
-			require("tedy.configs.cursorline")
-		end,
-	},
-	{
-		"sphamba/smear-cursor.nvim", -- animated cursor trail
-		config = function()
-			require("tedy.configs.smear_cursor")
-		end,
-	},
-
-	-- Themes (pick one in init.lua with `vim.cmd.colorscheme`)
-	"Mofiqul/vscode.nvim",
-	"navarasu/onedark.nvim",
-	"folke/tokyonight.nvim",
-	"morhetz/gruvbox",
-	"sainnhe/gruvbox-material",
-	"tanvirtin/monokai.nvim",
-	"blazkowolf/gruber-darker.nvim",
-	"rebelot/kanagawa.nvim",
 
 	---------------------------------------------------------------------------
-	-- Editing enhancements
+	-- Editing
 	---------------------------------------------------------------------------
 	{
-		"numToStr/Comment.nvim", -- gcc/gc comment toggling
-		dependencies = "JoosepAlviste/nvim-ts-context-commentstring", -- jsx commenting
+		"numToStr/Comment.nvim",
+		event = "VeryLazy",
 		config = function()
 			require("tedy.configs.comment")
 		end,
 	},
 	{
-		"RRethy/vim-illuminate", -- highlight other uses of word under cursor
+		"RRethy/vim-illuminate",
+		event = "VeryLazy",
 		config = function()
 			require("tedy.configs.illuminate")
 		end,
 	},
 	{
-		"kylechui/nvim-surround", -- add/change/delete surroundings (ys/cs/ds)
+		"kylechui/nvim-surround",
 		version = "*",
 		event = "VeryLazy",
 		config = function()
@@ -195,22 +177,23 @@ require("lazy").setup({
 		end,
 	},
 	{
-		"akinsho/toggleterm.nvim", -- floating terminal (<C-\>)
+		"akinsho/toggleterm.nvim",
+		event = "VeryLazy",
 		config = function()
 			require("tedy.configs.toggleterm")
 		end,
 	},
 	{
-		"lewis6991/gitsigns.nvim", -- git signs + hunk keymaps
+		"lewis6991/gitsigns.nvim",
+		event = { "BufReadPre", "BufNewFile" },
 		config = function()
 			require("tedy.configs.gitsigns")
 		end,
 	},
 	{
-		"folke/which-key.nvim", -- popup showing pending keybinds
+		"folke/which-key.nvim",
+		event = "VeryLazy",
 		config = function()
-			vim.o.timeout = true
-			vim.o.timeoutlen = 300
 			require("which-key").setup({})
 		end,
 	},
@@ -220,8 +203,7 @@ require("lazy").setup({
 	---------------------------------------------------------------------------
 	{
 		"nvim-orgmode/orgmode",
-		event = "VeryLazy",
-		ft = { "org" },
+		ft = "org",
 		config = function()
 			require("orgmode").setup({
 				org_agenda_files = "~/org/**/*",
@@ -242,7 +224,7 @@ require("lazy").setup({
 	-- Writing
 	---------------------------------------------------------------------------
 	{
-		"lervag/vimtex", -- LaTeX support
+		"lervag/vimtex",
 		ft = "tex",
 		init = function()
 			vim.g.vimtex_view_method = "zathura"
@@ -251,7 +233,8 @@ require("lazy").setup({
 	},
 	{
 		"vimwiki/vimwiki",
-		config = function()
+		event = { "BufReadPre", "BufNewFile" },
+		init = function()
 			vim.g.vimwiki_list = {
 				{
 					path = "~/vimwiki",
@@ -269,18 +252,15 @@ require("lazy").setup({
 	},
 	{
 		"MeanderingProgrammer/render-markdown.nvim",
-		dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" }, -- if you prefer nvim-web-devicons
+		ft = { "markdown", "vimwiki" },
+		dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" },
 		config = function()
 			require("tedy.configs.render_markdown")
 		end,
 	},
-	---------------------------------------------------------------------------
-	-- Web dev helper
-	---------------------------------------------------------------------------
-	{
-		"barrett-ruth/live-server.nvim", -- live reload dev server
-		build = "npm install -g live-server",
-		cmd = { "LiveServerStart", "LiveServerStop" },
-		config = true,
-	},
+}, {
+	checker = { enabled = false },
+	change_detection = { enabled = false },
+	rocks = { enabled = false },
+	install = { colorscheme = { "vscode" } },
 })

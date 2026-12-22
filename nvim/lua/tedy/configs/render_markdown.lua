@@ -1,10 +1,7 @@
--- vimwiki sets the buffer filetype to `vimwiki` (not `markdown`), so we must
--- tell render-markdown to also handle those buffers and tell treesitter to use
--- the markdown parser for the vimwiki filetype. Otherwise render-markdown logs
--- `no treesitter parser found` on every render.
-vim.treesitter.language.register("markdown", "vimwiki")
-
+-- render-markdown.nvim: render markdown/vimwiki buffers
+-- vimwiki buffers are mapped to the markdown parser in configs/treesitter.lua.
 require("render-markdown").setup({
-	render_modes = true,
-	file_types = { "markdown", "vimwiki" },
+    render_modes = true,
+    file_types = { "markdown", "vimwiki" },
+    latex = { enabled = false },
 })
